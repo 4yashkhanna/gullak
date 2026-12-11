@@ -215,7 +215,7 @@ function Learn() {
               ))}
             </div>
           </div>
-          <img className="map-fox" src={B + 'media/fox-wave.webp'} alt="" width="280" height="314" loading="lazy" aria-hidden="true" />
+          <CharacterVideo name="fox-wink" width="460" height="586" className="map-fox" />
         </div>
       </div>
     </section>
