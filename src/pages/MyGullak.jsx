@@ -91,7 +91,7 @@ export default function MyGullak() {
         <div className="row g-4 g-xl-5">
           <div className="col-12 col-lg-7">
             <section className="dcard dcard--balance" aria-labelledby="bal-label">
-              <CharacterVideo name="fox-wink" width="203" height="266" className="dcard__fox d-none d-sm-block" />
+              <CharacterVideo name="fox-wink" width="460" height="586" className="dcard__fox d-none d-sm-block" />
               <p id="bal-label" className="dcard__label">My balance</p>
               <p className="dcard__big" aria-live="polite">{inr(balance)}</p>
               <p className="dcard__sub">{inr(left)} left to spend this month</p>

@@ -3,8 +3,8 @@ import Button from '@mui/material/Button';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { useUi } from '../../lib/ui.js';
+import CharacterVideo from '../../components/CharacterVideo.jsx';
 
-const B = import.meta.env.BASE_URL;
 
 const kinds = [
   { name: 'Savings account', text: 'Safe. Grows slowly.', rate: '4% a year', risk: 1, bg: 'var(--sky-soft)' },
@@ -50,7 +50,7 @@ export default function Investing() {
             </div>
             <div className="col-12 col-md-5">
               <div className="inv-bear" aria-hidden="true">
-                <img src={B + 'media/bear-idle.webp'} alt="" width="640" height="640" />
+                <CharacterVideo name="bear-idle" width="640" height="640" eager opaque />
                 <span className="coin coin--float" style={{ left: '4%', top: '18%', '--s': '44px' }}>₹</span>
                 <span className="coin coin--float" style={{ left: '88%', top: '2%', '--s': '58px', animationDelay: '-1s' }}>₹</span>
                 <span className="coin coin--float" style={{ left: '92%', top: '62%', '--s': '40px', animationDelay: '-2s' }}>₹</span>

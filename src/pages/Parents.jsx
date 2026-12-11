@@ -66,7 +66,7 @@ export default function Parents() {
             </div>
             <div className="col-12 col-lg-6">
               <div className="p-hero__bear" aria-hidden="true">
-                <img src={B + 'media/bear-idle.webp'} alt="" width="640" height="640" />
+                <CharacterVideo name="bear-idle" width="640" height="640" eager opaque />
               </div>
             </div>
           </div>
@@ -115,7 +115,7 @@ export default function Parents() {
               </div>
             </div>
             <div className="col-12 col-lg-5 text-center">
-              <CharacterVideo name="fox-camera-loop" width="466" height="594" className="p-fox" />
+              <CharacterVideo name="fox-camera-loop" width="466" height="602" className="p-fox" />
             </div>
           </div>
 
@@ -141,7 +141,7 @@ export default function Parents() {
               ))}
             </div>
             <div className="col-12 col-lg-4 text-center d-none d-lg-block">
-              <CharacterVideo name="bear-piggy" width="300" height="447" className="p-bear" />
+              <CharacterVideo name="bear-piggy" width="480" height="728" className="p-bear" />
             </div>
           </div>
           <ul className="list-unstyled d-flex flex-wrap justify-content-center gap-3 mt-5">

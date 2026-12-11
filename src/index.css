@@ -344,8 +344,8 @@ main:focus { outline: none; }
 .list-unstyled { list-style: none; padding-left: 0; margin: 0; }
 
 /* ═════════════ Character videos ═════════════ */
-/* The clips have a white background: multiply lets the cream/yellow page show through. */
-.char-video { display: block; max-width: 100%; height: auto; mix-blend-mode: multiply; background: transparent; }
+/* The clips have transparent backgrounds, so they sit straight on any page colour. */
+.char-video { display: block; max-width: 100%; height: auto; background: transparent; }
 .hero__fox.char-video { left: 22%; top: 2%; width: 58%; }
 .contact-band__fox:has(video) { width: 250px; }
 @media (max-width: 767.98px) { .contact-band__fox:has(video) { width: 160px; } }
@@ -376,7 +376,7 @@ main:focus { outline: none; }
 .auth__bear {
   width: min(100%, 544px); aspect-ratio: 1; margin: auto auto 0; border-radius: 50%; background: #fdf0ee; display: grid; place-items: center; overflow: hidden;
 }
-.auth__bear img { width: 100%; height: 100%; object-fit: cover; }
+.auth__bear :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
 .auth__home { position: absolute; top: 24px; left: 24px; text-decoration: none; }
 .logo--light .logo__word { color: #fff; }
 .auth__form { width: 100%; max-width: 500px; margin: auto; padding: 48px 8px; display: grid; gap: 24px; }
@@ -505,7 +505,7 @@ main:focus { outline: none; }
 }
 
 .inv-bear { position: relative; max-width: 440px; margin: 0 auto; aspect-ratio: 1; }
-.inv-bear img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.inv-bear :is(img, video) { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .inv-bear .coin { position: absolute; }
 .grow-card { height: 100%; padding: 28px; border-radius: 32px; }
 .grow-card h3 { font: 600 28px/1.1 var(--display); }
@@ -538,7 +538,7 @@ main:focus { outline: none; }
 /* ═════════════ For parents ═════════════ */
 .p-hero { padding: 48px 0 80px; }
 .p-hero__bear { width: min(100%, 520px); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; background: #fdf0ee; display: grid; place-items: center; overflow: hidden; }
-.p-hero__bear img { width: 100%; height: 100%; object-fit: cover; }
+.p-hero__bear :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
 .p-topups .step__text { color: var(--ink-soft); font-size: 15px; margin: -4px 0 4px; }
 .limits { padding: 8px 32px; background: #fff; border: 2.5px solid var(--ink); border-radius: 32px; box-shadow: 0 8px 0 var(--ink); }
 .limits__row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; }
@@ -579,3 +579,10 @@ main:focus { outline: none; }
 /* Wide Bootstrap gutters (g-5 = 48px) are wider than the phone container padding: narrow them below 576px. */
 @media (max-width: 575.98px) { .row.g-5 { --bs-gutter-x: 1.5rem; } }
 html, body { overflow-x: clip; }
+
+/* Team character videos (Downloads originals): sizes for the new clips */
+@media (min-width: 992px) { .tile--grow .tile__art video { width: 300px; } }
+.world__fox { display: block; width: 170px; height: auto; margin: -40px auto 8px; }
+.dcard__fox.char-video { width: 200px; top: -120px; }
+.p-bear { width: 260px; }
+@media (max-width: 575.98px) { .tile--grow .tile__art video { max-width: 220px; width: 100%; } }

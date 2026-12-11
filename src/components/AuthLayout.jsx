@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Logo } from './Nav.jsx';
-
-const B = import.meta.env.BASE_URL;
+import CharacterVideo from './CharacterVideo.jsx';
 
 /** Sign in · Desktop and Open a Gullak · Step 1–3: purple panel with Bhalu on the left, the form on the right. */
 export default function AuthLayout({ title, sub, children }) {
@@ -15,7 +14,7 @@ export default function AuthLayout({ title, sub, children }) {
               <p className="auth__panel-title">{title}</p>
               <p className="auth__panel-sub">{sub}</p>
               <div className="auth__bear" aria-hidden="true">
-                <img src={B + 'media/bear-idle.webp'} alt="" width="640" height="640" />
+                <CharacterVideo name="bear-idle" width="640" height="640" eager opaque />
               </div>
             </aside>
           </div>
