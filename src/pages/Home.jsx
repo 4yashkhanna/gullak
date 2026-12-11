@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Button from '@mui/material/Button';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
@@ -12,6 +13,7 @@ import { useReveal, useUi } from '../lib/ui.js';
 import { getRates } from '../lib/api.js';
 import { onlyDigits } from '../lib/validation.js';
 import { InvestmentForm, LoanForm, OpenGullakForm, SignInForm } from '../components/forms/GetStartedForms.jsx';
+import CharacterVideo from '../components/CharacterVideo.jsx';
 
 // Public files live under the site's base path (/ locally, /gullak/ on GitHub Pages).
 const B = import.meta.env.BASE_URL;
@@ -30,14 +32,14 @@ function Hero() {
               Follow your <span className="text-orange">money</span> around town.
             </h1>
             <div className="hero__ctas">
-              <Button variant="contained" onClick={() => scrollTo('learn')}>Start exploring</Button>
+              <Button variant="contained" component={Link} to="/learn/payments">Start exploring</Button>
               <Button variant="outlined" onClick={() => scrollTo('ways')}>Meet Lomu &amp; Bhalu</Button>
             </div>
           </div>
           <div className="col-12 col-md-5 col-lg-6">
             <div className="hero__art" aria-hidden="true">
               <img className="hero__sun" src={B + 'media/blob-sun.svg'} alt="" width="266" height="246" />
-              <img className="hero__fox" src={B + 'media/fox-hero.webp'} alt="" width="640" height="527" fetchPriority="high" />
+              <CharacterVideo name="fox-wink" width="406" height="532" className="hero__fox" eager />
               <div className="bubble">
                 Psst! UPI is a paper plane<br />that only flies with your PIN.
                 <img src={B + 'media/bubble-tail.svg'} alt="" width="34" height="28" className="bubble__tail" />
@@ -63,12 +65,11 @@ function Hero() {
 
 /* ───────────── 02 Spend · Save · Grow ───────────── */
 const tiles = [
-  { name: 'Spend', text: ['Pay with UPI.', 'Grown-ups set the limit.'], bg: '#F4F1FF', img: B + 'media/fox-pay.webp', w: 220, h: 254, go: 'how' },
-  { name: 'Save', text: ['Fill pots for', 'things you want.'], bg: 'var(--yellow)', img: B + 'media/bear-gullak.webp', w: 243, h: 344, go: 'savings' },
-  { name: 'Grow', text: ['See how investing', 'grows money.'], bg: 'var(--mint)', img: B + 'media/bear-stand.svg', w: 232, h: 279, go: 'get-started', tab: 'investment' },
+  { name: 'Spend', text: ['Pay with UPI.', 'Grown-ups set the limit.'], bg: '#F4F1FF', img: B + 'media/fox-pay.webp', w: 220, h: 254, to: '/my-gullak' },
+  { name: 'Save', text: ['Fill pots for', 'things you want.'], bg: 'var(--yellow)', video: 'bear-piggy', w: 243, h: 362, to: '/my-gullak' },
+  { name: 'Grow', text: ['See how investing', 'grows money.'], bg: 'var(--mint)', img: B + 'media/bear-stand.svg', w: 232, h: 279, to: '/learn/investing' },
 ];
 function Ways() {
-  const { openTab } = useUi();
   return (
     <section id="ways" className="section ways" aria-labelledby="ways-title">
       <div className="container">
@@ -76,12 +77,7 @@ function Ways() {
         <div className="row g-4">
           {tiles.map((t, i) => (
             <div key={t.name} className={`col-12 ${i === 2 ? 'col-md-12' : 'col-md-6'} col-lg-4 reveal`} style={{ transitionDelay: `${i * 60}ms` }}>
-              <a
-                href={`#${t.go}`}
-                className={`tile tile--${t.name.toLowerCase()}`}
-                style={{ background: t.bg }}
-                onClick={(e) => { e.preventDefault(); if (t.tab) openTab(t.tab); else scrollTo(t.go); }}
-              >
+              <Link to={t.to} className={`tile tile--${t.name.toLowerCase()}`} style={{ background: t.bg }}>
                 <div className="tile__text">
                   <h3 className="tile__title">{t.name}</h3>
                   <p className="tile__body">{t.text[0]}<br />{t.text[1]}</p>
@@ -89,9 +85,11 @@ function Ways() {
                 <span className="go" aria-hidden="true">→</span>
                 <div className="tile__art">
                   <span className="ground" />
-                  <img src={t.img} alt="" width={t.w} height={t.h} loading="lazy" />
+                  {t.video
+                    ? <CharacterVideo name={t.video} width={t.w} height={t.h} />
+                    : <img src={t.img} alt="" width={t.w} height={t.h} loading="lazy" />}
                 </div>
-              </a>
+              </Link>
             </div>
           ))}
         </div>
@@ -192,35 +190,28 @@ function GetStarted() {
 
 /* ───────────── 04 Learn · Money Town ───────────── */
 const pins = [
-  { label: 'Saving', c: '#7B5CFF', x: 20.4, y: 14.9, go: 'savings' },
-  { label: 'Payments', c: '#FF7A2F', x: 48.3, y: 14.9, go: 'how' },
-  { label: 'Stay safe', c: '#FF8FB1', x: 62.5, y: 25.6, go: 'rules' },
-  { label: 'Investing', c: '#4CC38A', x: 59.7, y: 43.4, tab: 'investment' },
-  { label: 'Around the world', c: '#3FA9FF', x: 33.3, y: 57.7, go: 'world' },
+  { label: 'Saving', c: '#7B5CFF', x: 20.4, y: 14.9, to: '/learn/saving' },
+  { label: 'Payments', c: '#FF7A2F', x: 48.3, y: 14.9, to: '/learn/payments' },
+  { label: 'Stay safe', c: '#FF8FB1', x: 62.5, y: 25.6, to: '/learn/safety' },
+  { label: 'Investing', c: '#4CC38A', x: 59.7, y: 43.4, to: '/learn/investing' },
+  { label: 'Around the world', c: '#3FA9FF', x: 33.3, y: 57.7, to: '/learn/world' },
 ];
 function Learn() {
-  const { openTab } = useUi();
   return (
     <section id="learn" className="learn" aria-labelledby="learn-title">
       <div className="container">
         <div className="d-flex flex-wrap justify-content-between align-items-end gap-4 mb-5 reveal">
           <h2 id="learn-title" className="h-section mb-0">Learn money,<br />one place at a time.</h2>
-          <Button variant="contained" onClick={() => scrollTo('savings')}>Open Learn</Button>
+          <Button variant="contained" component={Link} to="/learn/payments">Open Learn</Button>
         </div>
         <div className="map-wrap reveal">
           <div className="map-scroll" tabIndex={0} aria-label="Money Town map. Scroll sideways to see all of it.">
             <div className="map-card">
               <img src={B + 'media/money-town.svg'} alt="Illustrated map of Money Town with a bank, post office, school, market, ATM and a coin-tree garden" width="1248" height="702" loading="lazy" />
               {pins.map((p) => (
-                <a
-                  key={p.label}
-                  href={`#${p.go || 'get-started'}`}
-                  className="pin"
-                  style={{ left: `${p.x}%`, top: `${p.y}%` }}
-                  onClick={(e) => { e.preventDefault(); if (p.tab) openTab(p.tab); else scrollTo(p.go); }}
-                >
+                <Link key={p.label} to={p.to} className="pin" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
                   <i style={{ background: p.c }} />{p.label}
-                </a>
+                </Link>
               ))}
             </div>
           </div>
@@ -238,7 +229,7 @@ const cards = [
   { code: 'GBP', country: 'UK', sym: '£', unit: 'pounds', c: 'var(--orange)', thing: 'a red-bus sticker', r: '2deg', dp: 2 },
   { code: 'EUR', country: 'EUROPE', sym: '€', unit: 'euros', c: 'var(--violet)', thing: 'a scoop of gelato', r: '-3deg', dp: 2 },
 ];
-function World() {
+export function World({ as: H = 'h2' }) {
   const [amount, setAmount] = useState('100');
   const [debounced, setDebounced] = useState(100);
   const [rates, setRates] = useState(null);
@@ -256,7 +247,7 @@ function World() {
       <div className="container">
         <div className="row g-4 align-items-end mb-5">
           <div className="col-12 col-lg-8 reveal">
-            <h2 id="world-title" className="h-section mb-4">What’s your ₹{Number(debounced).toLocaleString('en-IN')} worth<br className="d-none d-md-inline" /> around the world?</h2>
+            <H id="world-title" className="h-section mb-4">What’s your ₹{Number(debounced).toLocaleString('en-IN')} worth<br className="d-none d-md-inline" /> around the world?</H>
             <span className="live-badge">
               <i className={rates && !rates.live ? 'is-off' : ''} />
               {rates && !rates.live ? 'Rates from yesterday · offline' : 'Live rates · Frankfurter API'}
@@ -324,7 +315,7 @@ function Badges() {
 }
 
 /* ───────────── 04 Bhalu's gullak (savings calculator) ───────────── */
-function Savings() {
+export function Savings({ as: H = 'h2', sub }) {
   const [monthly, setMonthly] = useState(100);
   const [months, setMonths] = useState(12);
   const { total, saved, interest } = useMemo(() => {
@@ -339,11 +330,11 @@ function Savings() {
         <div className="savings__panel">
           <div className="row g-4 g-xl-5">
             <div className="col-12 col-lg-6 savings__copy">
-              <h2 id="savings-title" className="h-section reveal">Bhalu’s gullak grows while you sleep.</h2>
-              <p className="savings__body reveal">Money in a savings account earns interest: a small thank-you the bank pays for keeping it safe.</p>
+              <H id="savings-title" className="h-section reveal">Bhalu’s gullak grows while you sleep.</H>
+              <p className="savings__body reveal">{sub || 'Money in a savings account earns interest: a small thank-you the bank pays for keeping it safe.'}</p>
               <div className="savings__art" aria-hidden="true">
                 <img src={B + 'media/savings-blob.svg'} alt="" className="savings__blob" width="476" height="426" />
-                <img src={B + 'media/bear-gullak.webp'} alt="" className="savings__bear" width="358" height="507" loading="lazy" />
+                <CharacterVideo name="bear-piggy" width="358" height="534" className="savings__bear" />
                 <span className="coin" style={{ left: '14%', top: '24%', '--s': '64px', '--r': '12deg' }}>₹</span>
                 <span className="coin" style={{ left: '78%', top: '40%', '--s': '61px', '--r': '-10deg' }}>₹</span>
                 <span className="coin" style={{ left: '72%', top: '78%', '--s': '40px', '--r': '-4deg' }}>₹</span>
@@ -408,13 +399,13 @@ const goldenRules = [
   ['Check the name before you pay.', 'UPI shows who you are paying. Read it first.', 'var(--mint)', '1deg'],
   ['Something feels off? Pause.', 'Real banks never rush you.', 'var(--sky)', '-2deg'],
 ];
-function Rules() {
+export function Rules({ as: H = 'h2' }) {
   const { openContact } = useUi();
   return (
     <>
       <section id="rules" className="section rules" aria-labelledby="rules-title">
         <div className="container">
-          <h2 id="rules-title" className="h-section reveal">Lomu’s four golden rules</h2>
+          <H id="rules-title" className="h-section reveal">Lomu’s four golden rules</H>
           <ol className="row g-4 list-unstyled">
             {goldenRules.map(([t, b, c, r], i) => (
               <li key={t} className="col-12 col-sm-6 col-lg-3 reveal" style={{ transitionDelay: `${i * 60}ms` }}>
@@ -436,7 +427,7 @@ function Rules() {
             <Button variant="outlined" onClick={openContact}>Contact us</Button>
           </div>
           <div className="contact-band__fox" aria-hidden="true">
-            <img src={B + 'media/fox-camera.webp'} alt="" width="328" height="312" loading="lazy" />
+            <CharacterVideo name="fox-camera-loop" width="466" height="594" />
             <span className="ground" />
           </div>
         </div>

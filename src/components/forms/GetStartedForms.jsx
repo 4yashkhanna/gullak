@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -25,17 +26,17 @@ function Submit({ busy, children }) {
   );
 }
 
-function Head({ title, chip, chipColor = 'var(--violet-soft)' }) {
+function Head({ title, chip, chipColor = 'var(--violet-soft)', id }) {
   return (
     <div className="form-head">
-      <h3 className="form-title">{title}</h3>
+      <h3 className="form-title" id={id}>{title}</h3>
       {chip && <span className="chip" style={{ background: chipColor }}>{chip}</span>}
     </div>
   );
 }
 
-/* ───────────── Open a Gullak (account opening, 3 steps) ───────────── */
-const classes = ['Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10', 'Class 11', 'Class 12'];
+/* ───────────── Open a Gullak (homepage tab = step 1; the rest is on /join) ───────────── */
+export const classes = ['Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10', 'Class 11', 'Class 12'];
 const step1 = {
   name: [rules.required, rules.name],
   dob: [rules.required, rules.age10to17],
@@ -43,80 +44,22 @@ const step1 = {
   mobile: [rules.required, rules.mobile],
   consent: [rules.checked],
 };
-const step2 = {
-  gName: [rules.required, rules.name],
-  relation: [rules.required],
-  email: [rules.required, rules.email],
-};
+export const JOIN_KEY = 'gullak:join';
 
 export function OpenGullakForm() {
-  const [step, setStep] = useState(1);
-  const [busy, setBusy] = useState(false);
   const a = useForm('open', { name: '', dob: null, klass: '', mobile: '', consent: false }, step1);
-  const b = useForm('open2', { gName: '', relation: '', email: '' }, step2);
-  const { notify } = useUi();
+  const navigate = useNavigate();
   const consent = a.field('consent');
 
   const next = (e) => {
     e.preventDefault();
-    if (a.validateAll()) setStep(2);
+    if (!a.validateAll()) return;
+    const v = a.values;
+    sessionStorage.setItem(JOIN_KEY, JSON.stringify({
+      name: v.name, klass: v.klass, dob: v.dob?.format('YYYY-MM-DD'), mobile: v.mobile, consent: v.consent,
+    }));
+    navigate('/join?step=2');
   };
-  const finish = async (e) => {
-    e.preventDefault();
-    if (!b.validateAll()) return;
-    setBusy(true);
-    await submitForm('/api/accounts', {
-      child: { name: a.values.name, dob: a.values.dob?.format('YYYY-MM-DD'), class: a.values.klass },
-      guardian: { name: b.values.gName, relation: b.values.relation, email: b.values.email, mobile: a.values.mobile, consent: true },
-    });
-    setBusy(false);
-    setStep(3);
-    notify('Your Gullak is ready!');
-  };
-  const restart = () => {
-    a.reset();
-    b.reset();
-    setStep(1);
-  };
-
-  const first = a.values.name.trim().split(' ')[0]?.toLowerCase().replace(/[^a-z]/g, '') || 'you';
-
-  if (step === 3)
-    return (
-      <div className="form-step" aria-live="polite">
-        <Head title="You’re in!" chip="Step 3 of 3" chipColor="var(--mint)" />
-        <div className="summary-card">
-          <div><span>Name</span><strong>{a.values.name}</strong></div>
-          <div><span>Guardian</span><strong>{b.values.gName} ({b.values.relation})</strong></div>
-          <div><span>Your UPI ID</span><strong>{first}@gullak</strong></div>
-        </div>
-        <p className="form-note">We’ve sent the details to {b.values.email}. A grown-up confirms by tapping the link.</p>
-        <div className="d-flex flex-wrap gap-3 align-items-center">
-          <Button variant="contained" onClick={restart}>Open another Gullak</Button>
-        </div>
-      </div>
-    );
-
-  if (step === 2)
-    return (
-      <form className="form-step" onSubmit={finish} noValidate>
-        <Head title="Your grown-up" chip="Step 2 of 3" />
-        <FormSummary text={b.summary} />
-        <div className="row g-4">
-          <div className="col-12 col-md-6"><Text f={b.field('gName')} label="Grown-up’s name" autoComplete="name" placeholder="Meera Sharma" /></div>
-          <div className="col-12 col-md-6">
-            <Text f={b.field('relation')} label="Relation" select>
-              {['Mother', 'Father', 'Guardian', 'Other'].map((r) => <MenuItem key={r} value={r}>{r}</MenuItem>)}
-            </Text>
-          </div>
-          <div className="col-12"><Text f={b.field('email')} label="Grown-up’s email" type="email" autoComplete="email" placeholder="meera@example.com" /></div>
-        </div>
-        <div className="d-flex flex-wrap gap-3 align-items-center">
-          <Submit busy={busy}>Open my Gullak</Submit>
-          <Button variant="soft" onClick={() => setStep(1)}>Back</Button>
-        </div>
-      </form>
-    );
 
   return (
     <form className="form-step" onSubmit={next} noValidate>
@@ -172,7 +115,7 @@ const invSchema = {
   amount: [rules.required],
   goal: [rules.required],
 };
-export function InvestmentForm() {
+export function InvestmentForm({ onDone, titleId }) {
   const f = useForm('inv', { name: '', email: '', mobile: '', amount: '', goal: '', horizon: '3–5 yrs' }, invSchema);
   const [busy, setBusy] = useState(false);
   const { notify } = useUi();
@@ -184,10 +127,11 @@ export function InvestmentForm() {
     setBusy(false);
     f.reset();
     notify('Enquiry sent! We’ll call you within 2 working days.');
+    onDone?.();
   };
   return (
     <form className="form-step" onSubmit={submit} noValidate>
-      <Head title="Start a SIP for your child" chip="For grown-ups" chipColor="var(--mint)" />
+      <Head title="Start a SIP for your child" chip="For grown-ups" chipColor="var(--mint)" id={titleId} />
       <FormSummary text={f.summary} />
       <div className="row g-4">
         <div className="col-12 col-md-6"><Text f={f.field('name')} label="Grown-up’s name" autoComplete="name" placeholder="Meera Sharma" /></div>
@@ -225,7 +169,7 @@ const loanSchema = {
   amount: [rules.required, rules.amount(10000, 5000000)],
   city: [rules.required, rules.name],
 };
-export function LoanForm() {
+export function LoanForm({ onDone, titleId }) {
   const f = useForm('loan', { name: '', email: '', mobile: '', type: '', amount: '', city: '' }, loanSchema);
   const [busy, setBusy] = useState(false);
   const { notify } = useUi();
@@ -237,10 +181,11 @@ export function LoanForm() {
     setBusy(false);
     f.reset();
     notify('Loan enquiry sent! An advisor will call you within 2 working days.');
+    onDone?.();
   };
   return (
     <form className="form-step" onSubmit={submit} noValidate>
-      <Head title="Ask about an education loan" chip="For grown-ups" chipColor="var(--mint)" />
+      <Head title="Ask about an education loan" chip="For grown-ups" chipColor="var(--mint)" id={titleId} />
       <FormSummary text={f.summary} />
       <div className="row g-4">
         <div className="col-12 col-md-6"><Text f={f.field('name')} label="Grown-up’s name" autoComplete="name" placeholder="Meera Sharma" /></div>
@@ -272,12 +217,13 @@ export function LoanForm() {
 
 /* ───────────── Sign in (login) ───────────── */
 const signSchema = { user: [rules.required, rules.username], secret: [rules.required, rules.minLen(6)] };
-export function SignInForm() {
-  const f = useForm('signin', { user: '', secret: '' }, signSchema);
+export function SignInForm({ page = false, onSignedIn }) {
+  const f = useForm(page ? 'login' : 'signin', { user: '', secret: '' }, signSchema);
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState(false);
-  const { notify, openTab } = useUi();
+  const { notify, signIn } = useUi();
+  const navigate = useNavigate();
   const submit = async (e) => {
     e.preventDefault();
     setWrong(false);
@@ -287,27 +233,31 @@ export function SignInForm() {
     setBusy(false);
     if (f.values.user.toLowerCase() !== 'riya.explores') {
       setWrong(true);
-      document.getElementById('signin-secret')?.closest('.field-shake')?.animate?.(
+      document.getElementById(`${page ? 'login' : 'signin'}-secret`)?.closest('.field-shake')?.animate?.(
         [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }],
         { duration: 240 },
       );
       return;
     }
     f.reset();
+    signIn({ name: 'Riya', user: 'riya.explores' });
     notify('Welcome back, Riya! You have ₹2,450 in your Gullak.');
+    if (onSignedIn) onSignedIn();
+    else navigate('/my-gullak');
   };
+  const col = page ? 'col-12' : 'col-12 col-md-6';
   return (
-    <form className="form-step" onSubmit={submit} noValidate>
-      <Head title="Welcome back, explorer" />
+    <form className={`form-step ${page ? 'form-step--page' : ''}`} onSubmit={submit} noValidate>
+      {page ? <h1 className="auth-title">Welcome back, explorer</h1> : <Head title="Welcome back, explorer" />}
       <FormSummary text={f.summary} />
       <div aria-live="assertive">{wrong && <Alert severity="error">That secret word didn’t match. Try again?</Alert>}</div>
       <div className="row g-4">
-        <div className="col-12 col-md-6">
+        <div className={col}>
           <Text f={f.field('user', { helper: 'Demo: riya.explores' })} label="Explorer name" autoComplete="username" placeholder="riya.explores" />
         </div>
-        <div className="col-12 col-md-6">
+        <div className={col}>
           <Text
-            f={f.field('secret')}
+            f={f.field('secret', { helper: page ? 'Tip: a secret word is like a PIN. Only you should know it.' : undefined })}
             label="Secret word"
             type={show ? 'text' : 'password'}
             autoComplete="current-password"
@@ -325,10 +275,11 @@ export function SignInForm() {
           />
         </div>
       </div>
-      <div className="d-flex flex-wrap gap-3 align-items-center">
+      <div className={page ? 'd-grid gap-4' : 'd-flex flex-wrap gap-3 align-items-center'}>
         <Submit busy={busy}>Sign in</Submit>
-        <button type="button" className="text-link" onClick={() => openTab('open')}>New here? Open my Gullak</button>
+        <button type="button" className="text-link" onClick={() => navigate('/join')}>New here? Open my Gullak →</button>
       </div>
+      {page && <p className="form-note">Under 18? A grown-up’s email is needed to open a Gullak.</p>}
     </form>
   );
 }

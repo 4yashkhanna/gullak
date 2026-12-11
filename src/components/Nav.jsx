@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import Button from '@mui/material/Button';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import { useUi } from '../lib/ui.js';
+
+const B = import.meta.env.BASE_URL;
 
 export const Logo = ({ light = false }) => (
   <span className={`logo ${light ? 'logo--light' : ''}`}>
@@ -13,17 +15,15 @@ export const Logo = ({ light = false }) => (
 );
 
 const links = [
-  { label: 'My Gullak', hash: 'ways' },
-  { label: 'Learn', hash: 'learn' },
-  { label: 'For parents', hash: 'parents' },
+  { label: 'My Gullak', to: '/my-gullak' },
+  { label: 'Learn', to: '/learn/payments', match: '/learn' },
+  { label: 'For parents', to: '/parents' },
 ];
 
 export default function Nav() {
-  const { openContact, openTab } = useUi();
+  const { openContact, user } = useUi();
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40);
@@ -32,26 +32,35 @@ export default function Nav() {
     return () => window.removeEventListener('scroll', on);
   }, []);
 
-  // On the 404 page, go home first, then do the in-page action.
-  const go = (fn) => () => {
-    setMenu(false);
-    if (pathname !== '/') {
-      navigate('/');
-      setTimeout(fn, 120);
-    } else fn();
-  };
-  const scrollTo = (id) => go(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }));
-
+  const close = () => setMenu(false);
   const items = (
     <>
       {links.map((l) => (
-        <a key={l.hash} href={`/#${l.hash}`} onClick={(e) => { e.preventDefault(); scrollTo(l.hash)(); }} className="nav__link">
+        <NavLink
+          key={l.to}
+          to={l.to}
+          onClick={close}
+          className={({ isActive }) => `nav__link ${isActive || (l.match && window.location.pathname.includes(l.match)) ? 'is-active' : ''}`}
+        >
           {l.label}
-        </a>
+        </NavLink>
       ))}
-      <button type="button" className="nav__link" onClick={() => { setMenu(false); openContact(); }}>
+      <button type="button" className="nav__link" onClick={() => { close(); openContact(); }}>
         Contact us
       </button>
+    </>
+  );
+
+  // Signed in: an avatar pill with the explorer's name replaces both buttons (Figma: My Gullak · Dashboard).
+  const actions = user ? (
+    <Link to="/my-gullak" className="avatar-pill" onClick={close}>
+      <img src={B + 'media/fox-wink.webp'} alt="" width="40" height="40" />
+      {user.name}
+    </Link>
+  ) : (
+    <>
+      <Button variant="outlined" component={Link} to="/sign-in" onClick={close} sx={{ boxShadow: 'none' }}>Sign in</Button>
+      <Button variant="contained" component={Link} to="/join" onClick={close}>Open my Gullak</Button>
     </>
   );
 
@@ -62,10 +71,7 @@ export default function Nav() {
           <Logo />
         </Link>
         <div className="nav__links d-none d-xl-flex">{items}</div>
-        <div className="nav__actions d-none d-xl-flex">
-          <Button variant="outlined" onClick={go(() => openTab('signin'))} sx={{ boxShadow: 'none' }}>Sign in</Button>
-          <Button variant="contained" onClick={go(() => openTab('open'))}>Open my Gullak</Button>
-        </div>
+        <div className="nav__actions d-none d-xl-flex">{actions}</div>
         <IconButton
           className="nav__menu d-xl-none"
           aria-label="Open menu"
@@ -76,16 +82,13 @@ export default function Nav() {
           <span className="burger" aria-hidden="true"><i /><i /><i /></span>
         </IconButton>
       </nav>
-      <Drawer anchor="top" open={menu} onClose={() => setMenu(false)} slotProps={{ paper: { className: 'mobile-menu', id: 'mobile-menu' } }}>
+      <Drawer anchor="top" open={menu} onClose={close} slotProps={{ paper: { className: 'mobile-menu', id: 'mobile-menu' } }}>
         <div className="d-flex justify-content-between align-items-center mb-3">
           <Logo />
-          <IconButton className="dialog-close position-static" aria-label="Close menu" onClick={() => setMenu(false)}>×</IconButton>
+          <IconButton className="dialog-close position-static" aria-label="Close menu" onClick={close}>×</IconButton>
         </div>
         <div className="mobile-menu__links">{items}</div>
-        <div className="d-grid gap-3 mt-4">
-          <Button variant="outlined" onClick={go(() => openTab('signin'))}>Sign in</Button>
-          <Button variant="contained" onClick={go(() => openTab('open'))}>Open my Gullak</Button>
-        </div>
+        <div className="d-grid gap-3 mt-4">{actions}</div>
       </Drawer>
     </header>
   );
